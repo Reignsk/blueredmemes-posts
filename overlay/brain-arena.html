@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok LIVE - Brain Arena TV Show (9:16)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Typography: Space Grotesk + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-void: #05060d;
+      --accent-indigo: #6366f1;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-cyan: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input { user-select: text; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: #f8fafc;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Strict 9:16 Vertical Stage */
+    .stage-9-16 {
+      position: relative;
+      height: 100vh;
+      max-height: 100vh;
+      aspect-ratio: 9 / 16;
+      max-width: 100vw;
+      background: radial-gradient(circle at 20% 15%, #131836 0%, #080a16 52%, #0e081c 100%);
+      box-shadow: 0 0 90px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #reactiveBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes camRingPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.65), 0 0 18px rgba(6, 182, 212, 0.35); }
+      50% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.8), 0 0 24px rgba(245, 158, 11, 0.45); }
+    }
+    .cam-frame { animation: camRingPulse 4s infinite ease-in-out; }
+    .cam-video-mirror { transform: scaleX(-1); }
+
+    @keyframes pillBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.14); border-color: rgba(245, 158, 11, 0.95); }
+      100% { transform: scale(1); }
+    }
+    .animate-pill-bump { animation: pillBump 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-slide-up { animation: slideUpFade 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes reactionPop {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.8); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -22px) scale(0.92); }
+    }
+    .reaction-banner { animation: reactionPop 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .timer-ring-circle {
+      transition: stroke-dashoffset 0.35s linear, stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    @keyframes voiceBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .voice-wave span {
+      display: inline-block;
+      width: 2.5px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: #34d399;
+      transition: background-color 0.2s ease;
+    }
+    .voice-wave.speaking span:nth-child(1) { animation: voiceBar 0.45s infinite ease-in-out 0.0s; }
+    .voice-wave.speaking span:nth-child(2) { animation: voiceBar 0.45s infinite ease-in-out 0.12s; }
+    .voice-wave.speaking span:nth-child(3) { animation: voiceBar 0.45s infinite ease-in-out 0.24s; }
+    .voice-wave.speaking span:nth-child(4) { animation: voiceBar 0.45s infinite ease-in-out 0.08s; }
+
+    @keyframes mascotIdleBreath {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.02); }
+    }
+    @keyframes mascotJumpJoy {
+      0% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(-14px) scale(0.95, 1.07); }
+      50% { transform: translateY(0) scale(1.06, 0.94); }
+      75% { transform: translateY(-6px) scale(0.98, 1.02); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes mascotDizzyWobble {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-9deg) translateX(-2px); }
+      40% { transform: rotate(9deg) translateX(2px); }
+      60% { transform: rotate(-6deg); }
+      80% { transform: rotate(6deg); }
+    }
+    @keyframes tailWagDog {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(22deg); }
+    }
+    @keyframes tailSwayCat {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(12deg); }
+    }
+    @keyframes mascotBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    @keyframes bubblePopIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.84); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .mascot-idle { animation: mascotIdleBreath 2.8s infinite ease-in-out; }
+    .mascot-jump { animation: mascotJumpJoy 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .mascot-dizzy { animation: mascotDizzyWobble 0.75s ease-in-out; }
+    .dog-tail { transform-origin: 24px 66px; animation: tailWagDog 0.55s infinite ease-in-out; }
+    .cat-tail { transform-origin: 76px 66px; animation: tailSwayCat 1.8s infinite ease-in-out; }
+    .mascot-eyes { transform-origin: center 44px; animation: mascotBlink 4.2s infinite ease-in-out; }
+    .speech-bubble-pop { animation: bubblePopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes novaTorsoSway {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-2px) rotate(1.3deg); }
+    }
+    @keyframes novaHeadBob {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-2.8px) rotate(2deg); }
+    }
+    @keyframes novaArmGesture {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      50% { transform: rotate(-12deg) translateY(-3px); }
+    }
+    @keyframes novaMicWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(7deg) translateY(-2px); }
+    }
+    @keyframes novaMouthTalk {
+      0%, 100% { transform: scaleY(0.35); }
+      35% { transform: scaleY(1.3); }
+      70% { transform: scaleY(0.75); }
+    }
+    @keyframes novaHypeJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-7px) scale(1.04); }
+      60% { transform: translateY(-2px) scale(0.99); }
+    }
+    @keyframes bulbFloatPulse {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.95; }
+      50% { transform: translateY(-3px) scale(1.12); opacity: 1; }
+    }
+    @keyframes studioTickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes feverPulseGlow {
+      0%, 100% { box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.28), 0 0 85px rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: inset 0 0 48px rgba(236, 72, 153, 0.48), 0 0 110px rgba(236, 72, 153, 0.65); }
+    }
+
+    .nova-torso { transform-origin: 50px 88px; animation: novaTorsoSway 3s infinite ease-in-out; }
+    .nova-head { transform-origin: 50px 54px; animation: novaHeadBob 2.3s infinite ease-in-out; }
+    .nova-arm-left { transform-origin: 28px 66px; animation: novaArmGesture 2.6s infinite ease-in-out; }
+    .nova-arm-right { transform-origin: 72px 66px; animation: novaMicWave 2s infinite ease-in-out; }
+    .nova-talking .nova-mouth-open { transform-origin: 50px 46.5px; animation: novaMouthTalk 0.22s infinite ease-in-out; }
+    .nova-hype-mode { animation: novaHypeJump 0.55s infinite ease-in-out; }
+    .nova-bulb-glow { animation: bulbFloatPulse 1.1s infinite ease-in-out; }
+    .ticker-track { display: flex; width: max-content; animation: studioTickerScroll 22s linear infinite; }
+    .fever-mode-active { animation: feverPulseGlow 1.1s infinite ease-in-out; }
+
+    .tiktok-safe-boundary {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 27%;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+      background: linear-gradient(to top, rgba(99, 102, 241, 0.07), transparent);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+
+  <main id="liveStage" class="stage-9-16">
+    <canvas id="reactiveBgCanvas"></canvas>
+
+    <div id="reactionOverlay" class="hidden absolute top-[34%] left-1/2 -translate-x-1/2 z-30 pointer-events-none px-4 py-2 rounded-2xl bg-slate-950/90 border-2 border-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.5)] text-center whitespace-nowrap">
+      <span id="reactionText" class="text-base sm:text-lg font-extrabold tracking-wide text-amber-300">🔥 NICE JOB CHAT!</span>
+    </div>
+
+    <div class="relative z-10 flex flex-col justify-between w-full h-[73%] pl-3.5 pr-12 pt-3 pb-1">
+
+      <!-- TICKER BAR -->
+      <div class="w-full overflow-hidden rounded-lg bg-slate-950/85 border border-indigo-400/25 px-2 py-0.5 mb-1 flex items-center gap-1.5 shadow">
+        <span class="px-1.5 py-[1px] rounded bg-rose-600 text-[8px] font-extrabold uppercase tracking-wider text-white shrink-0 animate-pulse">LIVE SHOW</span>
+        <div class="overflow-hidden flex-1">
+          <div id="studioTickerTrack" class="ticker-track text-[9px] font-bold tracking-wide text-cyan-200 whitespace-nowrap">
+            <span id="tickerTextA" class="pr-8">🎙️ Welcome to Live Brain Arena! Type !hype or !clap to interact! 🏆</span>
+            <span id="tickerTextB" class="pr-8">🎙️ Welcome to Live Brain Arena! Type !hype or !clap to interact! 🏆</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEADER -->
+      <header class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="streamerCamContainer" onclick="cycleHostGesture()" class="cam-frame relative w-[74px] h-[76px] sm:w-[82px] sm:h-[84px] rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 border border-cyan-400/60 shrink-0 cursor-pointer group">
+            <video id="streamerVideo" autoplay playsinline muted class="hidden w-full h-full object-cover cam-video-mirror"></video>
+
+            <div id="mcNovaBooth" class="w-full h-full relative flex items-center justify-center">
+              <div id="novaMoodGlow" class="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(56,189,248,0.35),transparent_70%)] transition-all duration-300"></div>
+              <svg id="mcNovaSvg" viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+                <circle cx="50" cy="40" r="32" fill="none" stroke="rgba(99,102,241,0.35)" stroke-width="2" stroke-dasharray="6 4" />
+                <g class="nova-torso">
+                  <path d="M26 88 C26 67, 74 67, 74 88 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
+                  <polygon points="42,68 58,68 50,82" fill="#06b6d4" />
+                  <path d="M35 64 Q50 71 65 64" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+                <g id="novaLeftArmDefault" class="nova-arm-left">
+                  <path d="M29 70 Q15 62 14 48" fill="none" stroke="#4f46e5" stroke-width="7.5" stroke-linecap="round" />
+                  <circle cx="14" cy="46" r="4.5" fill="#fed7aa" />
+                  <text id="novaGestureEmoji" x="4" y="37" font-size="13">👉</text>
+                </g>
+                <g id="novaLeftArmChin" class="hidden">
+                  <path d="M29 70 Q24 58 43 53" fill="none" stroke="#4f46e5" stroke-width="7.5" stroke-linecap="round" />
+                  <circle cx="44" cy="53" r="4.3" fill="#fed7aa" />
+                </g>
+                <g id="novaLeftArmCelebrate" class="hidden nova-arm-left">
+                  <path d="M29 70 Q14 48 16 24" fill="none" stroke="#4f46e5" stroke-width="7.5" stroke-linecap="round" />
+                  <circle cx="16" cy="22" r="4.5" fill="#fed7aa" />
+                  <text x="5" y="18" font-size="12">🎉</text>
+                </g>
+                <g id="novaRightArmGroup" class="nova-arm-right">
+                  <path id="novaRightArmPath" d="M71 70 Q84 63 80 51" fill="none" stroke="#4f46e5" stroke-width="7.5" stroke-linecap="round" />
+                  <circle id="novaRightHand" cx="79" cy="50" r="4.2" fill="#fed7aa" />
+                  <line id="novaMicStem" x1="79" y1="50" x2="73" y2="41" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />
+                  <circle id="novaMicHead" cx="72" cy="39" r="4.8" fill="#f59e0b" stroke="#fef08a" stroke-width="1.3" />
+                </g>
+                <g id="novaHeadGroup" class="nova-head">
+                  <g id="novaHintBulb" class="hidden nova-bulb-glow">
+                    <circle cx="50" cy="11" r="8" fill="rgba(250,204,21,0.28)" />
+                    <text x="50" y="15" text-anchor="middle" font-size="13">💡</text>
+                  </g>
+                  <path d="M31 38 C29 18, 71 18, 69 38 Z" fill="#0f172a" />
+                  <rect x="34" y="23" width="32" height="33" rx="15" fill="#fed7aa" />
+                  <path d="M32 31 Q42 15 54 22 Q64 15 68 31 Q57 24 48 27 Q39 24 32 31 Z" fill="#1e293b" />
+                  <rect x="29" y="31" width="5" height="13" rx="2.5" fill="#06b6d4" />
+                  <rect x="66" y="31" width="5" height="13" rx="2.5" fill="#06b6d4" />
+                  <line id="novaBrowL" x1="39" y1="33" x2="46" y2="32" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+                  <line id="novaBrowR" x1="54" y1="32" x2="61" y2="33" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+                  <g id="novaEyesDefault" class="mascot-eyes">
+                    <circle id="novaPupilL" cx="42.5" cy="38" r="2.8" fill="#0f172a" />
+                    <circle cx="41.8" cy="37.2" r="0.9" fill="#ffffff" />
+                    <circle id="novaPupilR" cx="57.5" cy="38" r="2.8" fill="#0f172a" />
+                    <circle cx="56.8" cy="37.2" r="0.9" fill="#ffffff" />
+                  </g>
+                  <g id="novaGlassesCelebrate" class="hidden">
+                    <rect x="36" y="34" width="12" height="7" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+                    <rect x="52" y="34" width="12" height="7" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+                    <line x1="48" y1="37" x2="52" y2="37" stroke="#38bdf8" stroke-width="1.5" />
+                    <text x="42" y="39.5" text-anchor="middle" font-size="6" fill="#fde047">★</text>
+                    <text x="58" y="39.5" text-anchor="middle" font-size="6" fill="#fde047">★</text>
+                  </g>
+                  <path id="novaMouthClosed" d="M44 46 Q50 50 56 46" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round" />
+                  <ellipse id="novaMouthOpen" class="nova-mouth-open hidden" cx="50" cy="46.5" rx="4.8" ry="3.4" fill="#be123c" />
+                </g>
+                <rect x="8" y="83" width="84" height="16" rx="4" fill="#090d16" stroke="#38bdf8" stroke-width="1.3" />
+                <text x="50" y="93" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-weight="800" letter-spacing="1">MC NOVA</text>
+              </svg>
+            </div>
+            <div class="absolute top-1 left-1 px-1.5 py-[1px] rounded bg-rose-600/95 text-[6.5px] font-extrabold uppercase tracking-wider text-white shadow">● ON AIR</div>
+          </div>
+
+          <div class="flex flex-col gap-1 min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/35 backdrop-blur-md w-fit max-w-full">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+              <span id="hookTitle" class="text-[9px] sm:text-[10px] font-extrabold tracking-wider uppercase text-amber-300 truncate">LIVE BRAIN ARENA</span>
+            </div>
+            <div class="flex items-center flex-wrap gap-1">
+              <span id="challengeTag" class="font-mono-code text-[11px] font-extrabold text-white bg-white/10 px-1.5 py-0.5 rounded">#01</span>
+              <span id="categoryTag" class="text-[10px] font-bold tracking-wider uppercase text-cyan-300 truncate">CHALLENGE</span>
+              <span id="streakTag" class="text-[10px] font-bold tracking-wider uppercase text-rose-300 truncate">STREAK: 0🔥</span>
+            </div>
+            <div class="flex items-center gap-1 flex-wrap">
+              <div id="hostVoiceBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/80 border border-white/15 text-[8.5px] font-bold text-slate-400 w-fit transition-all">
+                <div id="voiceWave" class="voice-wave flex items-center gap-[2px] h-2.5">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <span id="hostVoiceLabel">AUDIO MUTED</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 shrink-0">
+          <svg class="w-full h-full" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="27" fill="rgba(15, 23, 42, 0.78)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="4.5" />
+            <circle id="timerRing" class="timer-ring-circle" cx="32" cy="32" r="27" fill="transparent" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="0" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+            <span id="timerNumber" class="font-mono-code text-base sm:text-lg font-extrabold text-white">25</span>
+            <span id="timerSubLabel" class="text-[8px] font-bold tracking-widest uppercase text-slate-400 mt-0.5">SEC</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- HYPE METER -->
+      <div class="mt-1 flex flex-col gap-1">
+        <div class="px-2.5 py-1 rounded-xl bg-slate-950/75 border border-white/10 backdrop-blur-md flex items-center gap-2">
+          <span id="hypeMeterLabel" class="text-[8.5px] font-extrabold uppercase tracking-wider text-pink-300 whitespace-nowrap">🔥 CHAT HYPE 20%</span>
+          <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden border border-white/10">
+            <div id="hypeMeterFill" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-pink-500 to-amber-400 transition-all duration-300" style="width: 20%;"></div>
+          </div>
+          <span id="hypeBonusBadge" class="text-[8px] font-mono-code font-extrabold text-amber-300 whitespace-nowrap">!hype to boost</span>
+        </div>
+      </div>
+
+      <!-- MAIN PUZZLE CARD -->
+      <section class="my-1 flex-1 flex flex-col justify-center min-h-0">
+        <div id="puzzleCard" class="w-full rounded-2xl bg-slate-900/70 border border-white/15 backdrop-blur-xl px-3.5 py-3 shadow-[0_18px_40px_rgba(0,0,0,0.6)] flex flex-col items-center text-center transition-all duration-300">
+          <span id="promptInstruction" class="text-[9px] sm:text-[10px] font-extrabold tracking-[0.2em] uppercase text-slate-400 mb-1">SOLVE THIS</span>
+
+          <div id="questionText" class="w-full font-mono-code font-extrabold text-white leading-snug tracking-tight my-0.5 whitespace-pre-line" style="font-size: clamp(1.55rem, 5.8vw, 2.5rem);">
+            18 + 24 ÷ 6 × 2
+          </div>
+
+          <div id="hintBanner" class="hidden mt-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-[11px] font-bold text-cyan-200 animate-slide-up">
+            💡 Hint: ...
+          </div>
+
+          <div id="answerSlot" class="mt-2 w-full flex items-center justify-center gap-2">
+            <span class="text-sm sm:text-base font-extrabold tracking-wider text-slate-400">ANSWER</span>
+            <span class="text-base font-bold text-indigo-400">➔</span>
+            <div id="answerPill" class="px-3.5 py-0.5 rounded-xl bg-indigo-500/20 border border-indigo-400/40 font-mono-code text-xl sm:text-2xl font-extrabold text-amber-300 tracking-wide">
+              ???
+            </div>
+          </div>
+
+          <div id="breakdownBox" class="hidden w-full mt-2 pt-2 border-t border-white/10 flex flex-col gap-1 text-[11px] font-bold text-slate-300"></div>
+        </div>
+      </section>
+
+      <!-- MASCOT DUO -->
+      <section id="mascotArena" class="relative w-full flex items-end justify-between gap-2 px-1 pt-6 pb-0.5 select-none">
+
+        <!-- Misti -->
+        <div class="relative flex flex-col items-start w-[47%]">
+          <div id="catBubble" class="hidden speech-bubble-pop relative mb-1 max-w-full px-2.5 py-1 rounded-xl rounded-bl-none bg-indigo-950/95 border border-indigo-400/60 text-[10px] leading-tight font-bold text-indigo-100 shadow-[0_6px_18px_rgba(99,102,241,0.35)] z-20">
+            <span id="catBubbleText">Meow!</span>
+          </div>
+          <div class="flex items-end gap-1.5">
+            <div id="catSprite" onclick="triggerMascotTest('cat')" class="mascot-idle relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 cursor-pointer">
+              <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(99,102,241,0.45)]">
+                <text id="catDizzyStars" x="50" y="14" text-anchor="middle" font-size="14" class="hidden">💫⭐💫</text>
+                <path class="cat-tail" d="M74 70 Q94 58 88 38" fill="none" stroke="#818cf8" stroke-width="7" stroke-linecap="round" />
+                <ellipse cx="50" cy="74" rx="22" ry="18" fill="#4f46e5" />
+                <ellipse cx="50" cy="76" rx="12" ry="11" fill="#c7d2fe" />
+                <polygon points="24,42 28,14 45,32" fill="#4f46e5" />
+                <polygon points="28,38 30,20 41,32" fill="#f472b6" />
+                <polygon points="76,42 72,14 55,32" fill="#4f46e5" />
+                <polygon points="72,38 70,20 59,32" fill="#f472b6" />
+                <circle cx="50" cy="46" r="24" fill="#6366f1" />
+                <line x1="16" y1="47" x2="31" y2="49" stroke="#e0e7ff" stroke-width="2" stroke-linecap="round" />
+                <line x1="17" y1="53" x2="31" y2="53" stroke="#e0e7ff" stroke-width="2" stroke-linecap="round" />
+                <line x1="84" y1="47" x2="69" y2="49" stroke="#e0e7ff" stroke-width="2" stroke-linecap="round" />
+                <line x1="83" y1="53" x2="69" y2="53" stroke="#e0e7ff" stroke-width="2" stroke-linecap="round" />
+                <g class="mascot-eyes">
+                  <circle cx="40" cy="44" r="5.5" fill="#fef08a" />
+                  <ellipse cx="40" cy="44" rx="2.2" ry="4.5" fill="#0f172a" />
+                  <circle cx="60" cy="44" r="5.5" fill="#fef08a" />
+                  <ellipse cx="60" cy="44" rx="2.2" ry="4.5" fill="#0f172a" />
+                </g>
+                <polygon points="47,51 53,51 50,54" fill="#f472b6" />
+                <path id="catMouth" d="M44 56 Q50 61 56 56" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="flex flex-col mb-1 min-w-0">
+              <span class="text-[9px] font-extrabold text-indigo-300 tracking-wide truncate">🐱 MISTI</span>
+              <span id="catPickTag" class="px-1.5 py-[1px] rounded bg-indigo-500/25 border border-indigo-400/40 font-mono-code text-[9px] font-extrabold text-white w-fit">Bet: ?</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rex -->
+        <div class="relative flex flex-col items-end w-[47%]">
+          <div id="dogBubble" class="hidden speech-bubble-pop relative mb-1 max-w-full px-2.5 py-1 rounded-xl rounded-br-none bg-amber-950/95 border border-amber-400/60 text-[10px] leading-tight font-bold text-amber-100 shadow-[0_6px_18px_rgba(245,158,11,0.35)] z-20 text-right">
+            <span id="dogBubbleText">Woof!</span>
+          </div>
+          <div class="flex items-end justify-end gap-1.5">
+            <div class="flex flex-col items-end mb-1 min-w-0">
+              <span class="text-[9px] font-extrabold text-amber-300 tracking-wide truncate">REX 🐶</span>
+              <span id="dogPickTag" class="px-1.5 py-[1px] rounded bg-amber-500/25 border border-amber-400/40 font-mono-code text-[9px] font-extrabold text-white w-fit">Bet: ?</span>
+            </div>
+            <div id="dogSprite" onclick="triggerMascotTest('dog')" class="mascot-idle relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 cursor-pointer">
+              <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible drop-shadow-[0_6px_10px_rgba(245,158,11,0.45)]">
+                <text id="dogDizzyStars" x="50" y="14" text-anchor="middle" font-size="14" class="hidden">💫⭐💫</text>
+                <path class="dog-tail" d="M26 70 Q8 54 16 38" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" />
+                <ellipse cx="50" cy="74" rx="23" ry="18" fill="#d97706" />
+                <rect x="33" y="61" width="34" height="6" rx="3" fill="#e11d48" />
+                <circle cx="50" cy="67" r="3.5" fill="#fde047" />
+                <ellipse cx="24" cy="46" rx="8" ry="16" transform="rotate(14 24 46)" fill="#92400e" />
+                <ellipse cx="76" cy="46" rx="8" ry="16" transform="rotate(-14 76 46)" fill="#92400e" />
+                <circle cx="50" cy="45" r="24" fill="#f59e0b" />
+                <ellipse cx="50" cy="53" rx="13" ry="10" fill="#fef3c7" />
+                <g class="mascot-eyes">
+                  <circle cx="40" cy="41" r="5" fill="#1e293b" />
+                  <circle cx="38.5" cy="39.5" r="1.8" fill="#ffffff" />
+                  <circle cx="60" cy="41" r="5" fill="#1e293b" />
+                  <circle cx="58.5" cy="39.5" r="1.8" fill="#ffffff" />
+                </g>
+                <ellipse cx="50" cy="49" rx="5.5" ry="3.8" fill="#0f172a" />
+                <path id="dogTongue" d="M46 57 Q50 66 54 57 Z" fill="#fb7185" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE CHAT ANSWER TALLY -->
+      <section class="w-full rounded-2xl bg-slate-950/80 border border-white/10 backdrop-blur-md px-3 py-2 shadow-lg">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[9px] sm:text-[10px] font-extrabold tracking-[0.15em] uppercase text-slate-300">LIVE CHAT GUESSES</span>
+          </div>
+          <span id="ctaPrompt" class="text-[9px] sm:text-[10px] font-extrabold text-amber-300 tracking-wide">DROP ANSWER 👇</span>
+        </div>
+        <div id="tallyContainer" class="flex flex-wrap items-center gap-1.5 min-h-[30px]">
+          <span class="text-xs text-slate-500 italic">Waiting for chat guesses...</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- TikTok Safe Zone -->
+    <div id="safeBoundary" class="tiktok-safe-boundary">
+      <div class="w-full text-center pt-1"><span class="text-[9px] font-bold tracking-widest uppercase text-white/30">TikTok Chat & Gift Safe Zone</span></div>
+    </div>
+
+    <!-- Floating Open Button -->
+    <button id="reopenDockBtn" onclick="setDockVisibility(true)" class="hidden absolute bottom-3 right-3 z-30 px-3 py-1.5 rounded-full bg-slate-900/85 hover:bg-slate-800 text-slate-200 hover:text-white text-[11px] font-bold border border-white/15 backdrop-blur-md transition shadow-lg">
+      🎛️ Controls
+    </button>
+
+    <!-- HOST CONTROL DOCK -->
+    <aside id="controlDock" class="relative z-20 mt-auto mx-2 mb-2 p-2 rounded-2xl bg-slate-950/95 border border-white/15 backdrop-blur-xl shadow-2xl flex flex-col gap-1.5 text-xs">
+      <div class="flex items-center justify-between border-b border-white/10 pb-1">
+        <div class="flex items-center gap-1.5">
+          <span class="font-extrabold tracking-wider uppercase text-indigo-300 text-[10px]">Host Deck</span>
+          <span id="wsStatus" class="text-[9px] font-bold text-slate-500">WS: off</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="camToggleBtn" onclick="toggleWebcam()" class="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-200 text-[10px] font-bold">📷 Cam</button>
+          <button onclick="setDockVisibility(false)" class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold">👁️ LIVE (H)</button>
+        </div>
+      </div>
+
+      <form onsubmit="submitManualVote(event)" class="flex items-center gap-1">
+        <input id="manualVoteInput" type="text" maxlength="24" placeholder="Number / Word" class="w-[45%] px-2 py-1 rounded bg-slate-900 border border-white/15 text-white font-mono-code text-[11px]" />
+        <button type="submit" class="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-extrabold text-[11px]">+ Vote</button>
+      </form>
+
+      <div class="grid grid-cols-6 gap-1">
+        <button id="pauseBtn" onclick="togglePause()" class="py-1 px-1 rounded bg-white/10 text-white font-bold text-[10px]">⏸️ Pause</button>
+        <button onclick="revealHint()" class="py-1 px-1 rounded bg-cyan-500/20 text-cyan-200 font-bold text-[10px]">💡 Hint</button>
+        <button onclick="skipPhase()" class="py-1 px-1 rounded bg-indigo-500/25 text-indigo-200 font-bold text-[10px]">⏭️ Next</button>
+        <button id="sfxToggleBtn" onclick="toggleSfxOnly()" class="py-1 px-1 rounded bg-amber-500/25 text-amber-200 font-bold text-[10px]">🔇 SFX</button>
+        <button id="voiceToggleBtn" onclick="toggleVoiceOnly()" class="py-1 px-1 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">🤐 Voice</button>
+        <button id="simToggleBtn" onclick="toggleSimulation()" class="py-1 px-1 rounded bg-emerald-500/20 text-emerald-200 font-bold text-[10px]">🤖 Demo</button>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <select id="voiceSelect" onchange="selectHostVoice(this.value)" class="w-[44%] py-1 px-1.5 rounded bg-slate-900 border border-white/15 text-[10px] font-semibold text-emerald-200">
+          <option value="">🎙️ Loading...</option>
+        </select>
+        <select id="topicSelect" onchange="setCategory(this.value)" class="flex-1 py-1 px-1.5 rounded bg-slate-900 border border-white/15 text-[10px] font-semibold text-white">
+          <option value="mix">🎲 Mixed (All)</option>
+          <option value="scramble">🔠 Word Scramble</option>
+          <option value="math">🧮 Math Traps</option>
+        </select>
+        <button onclick="toggleBridgeDrawer()" class="px-2 py-1 rounded bg-white/10 text-slate-200 font-bold text-[10px]">🔌 WS</button>
+      </div>
+
+      <div id="bridgeDrawer" class="hidden pt-1 border-t border-white/10 flex flex-col gap-1">
+        <div class="flex items-center gap-1">
+          <input id="wsUrlInput" type="text" value="ws://localhost:21213/" class="flex-1 px-2 py-0.5 rounded bg-slate-900 text-white font-mono-code text-[10px]" />
+          <button id="wsConnectBtn" onclick="connectTikFinityWS()" class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold text-[10px]">Connect</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // ---------- helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // --- 1. REACTIVE BACKGROUND ---
+    class ReactiveBackdrop {
+      constructor(canvasId) {
+        this.canvas = $(canvasId);
+        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+        this.particles = [];
+        this.confetti = [];
+        this.phaseShift = 0;
+        this.pulseBoost = 0;
+        if (this.canvas && this.ctx) {
+          this.resize();
+          this.initParticles();
+          window.addEventListener('resize', () => this.resize());
+          requestAnimationFrame(() => this.render());
+        }
+      }
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = Math.max(1, rect.width);
+        this.canvas.height = Math.max(1, rect.height);
+      }
+      initParticles() {
+        this.particles = Array.from({ length: 28 }, () => ({
+          x: Math.random() * this.canvas.width, y: Math.random() * this.canvas.height,
+          r: 1.5 + Math.random() * 2.5, vx: (Math.random() - 0.5) * 0.45,
+          vy: -0.25 - Math.random() * 0.45, alpha: 0.25 + Math.random() * 0.45
+        }));
+      }
+      triggerPulse() { this.pulseBoost = 1.0; }
+      burstConfetti(count = 55) {
+        if (!this.canvas) return;
+        const colors = ['#f59e0b', '#10b981', '#06b6d4', '#ec4899', '#818cf8', '#fde047'];
+        for (let i = 0; i < count; i++) {
+          this.confetti.push({
+            x: this.canvas.width * (0.2 + Math.random() * 0.6), y: this.canvas.height * 0.28,
+            vx: (Math.random() - 0.5) * 6.5, vy: -3.5 - Math.random() * 5.5,
+            size: 4 + Math.random() * 5, color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 0.25, life: 1.0
+          });
+        }
+      }
+      render() {
+        const { width, height } = this.canvas;
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, width, height);
+        const isReveal = appState.phase === 'REVEAL';
+        const isUrgent = appState.phase === 'THINKING' && appState.remaining <= 6;
+        this.phaseShift += isUrgent ? 0.055 : 0.02;
+        this.pulseBoost *= 0.92;
+
+        const grad = ctx.createRadialGradient(
+          width * 0.5 + Math.sin(this.phaseShift * 0.7) * 28, height * 0.34 + Math.cos(this.phaseShift * 0.5) * 20,
+          10, width * 0.5, height * 0.34, width * 0.75
+        );
+        grad.addColorStop(0, isReveal ? 'rgba(16, 185, 129, 0.22)' : isUrgent ? 'rgba(244, 63, 94, 0.22)' : `rgba(99, 102, 241, ${0.18 + this.pulseBoost * 0.14})`);
+        grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.lineWidth = 1.2;
+        for (let w = 0; w < 2; w++) {
+          ctx.beginPath();
+          ctx.strokeStyle = isReveal ? `rgba(52, 211, 153, ${0.12 - w * 0.04})` : `rgba(129, 140, 248, ${0.12 - w * 0.04})`;
+          for (let x = 0; x <= width; x += 12) {
+            const y = height * (0.38 + w * 0.14) + Math.sin(x * 0.015 + this.phaseShift + w * 1.4) * (14 + this.pulseBoost * 16);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        this.particles.forEach((p) => {
+          p.x += p.vx; p.y += p.vy - this.pulseBoost * 0.8;
+          if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = isReveal ? `rgba(110, 231, 183, ${p.alpha})` : `rgba(165, 180, 252, ${p.alpha})`;
+          ctx.fill();
+        });
+
+        this.confetti = this.confetti.filter((c) => c.life > 0.02);
+        this.confetti.forEach((c) => {
+          c.x += c.vx; c.y += c.vy; c.vy += 0.16; c.rot += c.vRot; c.life -= 0.013;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, c.life);
+          ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.size * 0.5, -c.size * 0.3, c.size, c.size * 0.6);
+          ctx.restore();
+        });
+        requestAnimationFrame(() => this.render());
+      }
+    }
+
+    // --- 2. GAME STATE (declared before anything that reads it) ---
+    const appState = {
+      round: 1, phase: 'THINKING', thinkSeconds: 25, revealSeconds: 8, remaining: 25,
+      paused: false, category: 'mix', puzzle: null, simEnabled: true, started: false
+    };
+    let streakCount = 0;
+    const voteMap = new Map();      // answer -> count
+    const votedUsers = new Set();   // one vote per chat user per round
+    const mascotBets = { cat: null, dog: null };
+
+    const backdrop = new ReactiveBackdrop('reactiveBgCanvas');
+
+    // --- 3. CAMERA & HOST ---
+    let camStream = null;
+    async function toggleWebcam() {
+      const videoEl = $('streamerVideo');
+      const novaBooth = $('mcNovaBooth');
+      const btn = $('camToggleBtn');
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+        videoEl.srcObject = null; videoEl.classList.add('hidden'); novaBooth.classList.remove('hidden');
+        btn.textContent = '📷 Cam';
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        videoEl.srcObject = camStream; videoEl.classList.remove('hidden'); novaBooth.classList.add('hidden');
+        btn.textContent = '🟢 Cam ON';
+      } catch (err) {
+        showBanner('📷 Camera blocked / unavailable');
+      }
+    }
+
+    class VirtualHostController {
+      constructor() { this.hypeLevel = 20; this.feverActive = false; this.pose = 'point'; }
+      setTalking(isTalking) {
+        $('mcNovaSvg').classList.toggle('nova-talking', isTalking);
+        $('novaMouthClosed').classList.toggle('hidden', isTalking);
+        $('novaMouthOpen').classList.toggle('hidden', !isTalking);
+        $('voiceWave').classList.toggle('speaking', isTalking);
+      }
+      // poses: point | think | celebrate
+      setPose(pose) {
+        this.pose = pose;
+        $('novaLeftArmDefault').classList.toggle('hidden', pose !== 'point');
+        $('novaLeftArmChin').classList.toggle('hidden', pose !== 'think');
+        $('novaLeftArmCelebrate').classList.toggle('hidden', pose !== 'celebrate');
+        $('novaGlassesCelebrate').classList.toggle('hidden', pose !== 'celebrate');
+        $('novaEyesDefault').classList.toggle('hidden', pose === 'celebrate');
+        $('novaHintBulb').classList.toggle('hidden', pose !== 'think');
+        $('mcNovaSvg').classList.toggle('nova-hype-mode', pose === 'celebrate');
+        $('novaMoodGlow').style.background = pose === 'celebrate'
+          ? 'radial-gradient(circle at 50% 35%, rgba(16,185,129,0.4), transparent 70%)'
+          : pose === 'think'
+            ? 'radial-gradient(circle at 50% 35%, rgba(250,204,21,0.35), transparent 70%)'
+            : '';
+      }
+      boostHype(amount = 8) {
+        if (this.feverActive) return;
+        this.hypeLevel = Math.min(100, this.hypeLevel + amount);
+        this.renderHype();
+        backdrop.triggerPulse();
+        if (this.hypeLevel >= 100) {
+          this.feverActive = true;
+          $('liveStage').classList.add('fever-mode-active');
+          $('hypeBonusBadge').textContent = '⚡ FEVER ACTIVE!';
+          backdrop.burstConfetti(70);
+          showBanner('⚡ 100% CHAT HYPE!');
+          sfx.playStinger('gg');
+          setTimeout(() => {
+            this.feverActive = false; this.hypeLevel = 25;
+            $('liveStage').classList.remove('fever-mode-active');
+            $('hypeBonusBadge').textContent = '!hype to boost';
+            this.renderHype();
+          }, 6000);
+        }
+      }
+      renderHype() {
+        $('hypeMeterFill').style.width = `${this.hypeLevel}%`;
+        $('hypeMeterLabel').textContent = `🔥 CHAT HYPE ${this.hypeLevel}%`;
+      }
+    }
+    const virtualHost = new VirtualHostController();
+
+    function cycleHostGesture() {
+      const order = ['point', 'think', 'celebrate'];
+      virtualHost.setPose(order[(order.indexOf(virtualHost.pose) + 1) % order.length]);
+    }
+
+    let bannerTimer = null;
+    function showBanner(text) {
+      const b = $('reactionOverlay');
+      $('reactionText').textContent = text;
+      b.classList.remove('hidden', 'reaction-banner');
+      void b.offsetWidth; b.classList.add('reaction-banner');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => b.classList.add('hidden'), 2400);
+    }
+    function updateStudioTicker(t) {
+      $('tickerTextA').textContent = t;
+      $('tickerTextB').textContent = t;
+    }
+
+    // --- 4. MASCOTS ---
+    const bubbleTimers = {};
+    function mascotSay(who, text, anim = 'jump') {
+      const bubble = $(`${who}Bubble`);
+      $(`${who}BubbleText`).textContent = text;
+      bubble.classList.remove('hidden', 'speech-bubble-pop');
+      void bubble.offsetWidth; bubble.classList.add('speech-bubble-pop');
+      clearTimeout(bubbleTimers[who]);
+      bubbleTimers[who] = setTimeout(() => bubble.classList.add('hidden'), 3200);
+
+      const sprite = $(`${who}Sprite`);
+      const stars = $(`${who}DizzyStars`);
+      sprite.classList.remove('mascot-idle', 'mascot-jump', 'mascot-dizzy');
+      void sprite.offsetWidth;
+      sprite.classList.add(anim === 'dizzy' ? 'mascot-dizzy' : 'mascot-jump');
+      stars.classList.toggle('hidden', anim !== 'dizzy');
+      setTimeout(() => {
+        sprite.classList.remove('mascot-jump', 'mascot-dizzy');
+        sprite.classList.add('mascot-idle');
+        stars.classList.add('hidden');
+      }, 800);
+    }
+
+    function triggerMascotTest(who) {
+      const lines = who === 'cat'
+        ? ['Meow~ I calculated it already 😼', 'Purr... too easy!', 'Chat, trust the cat.']
+        : ['WOOF! I sniffed the answer! 🐾', 'Bark bark! Go chat go!', 'Is it treats? It\'s treats.'];
+      mascotSay(who, rand(lines), Math.random() < 0.3 ? 'dizzy' : 'jump');
+      sfx.playVotePop();
+    }
+
+    function placeMascotBets() {
+      const p = appState.puzzle;
+      // Misti is the smart one (80% right), Rex often falls for the trap.
+      mascotBets.cat = Math.random() < 0.8 ? p.ans : rand(p.decoys);
+      mascotBets.dog = Math.random() < 0.45 ? p.ans : rand(p.decoys);
+      $('catPickTag').textContent = `Bet: ${mascotBets.cat}`;
+      $('dogPickTag').textContent = `Bet: ${mascotBets.dog}`;
+      mascotSay('cat', `I bet ${mascotBets.cat}. Obviously.`);
+      setTimeout(() => mascotSay('dog', `${mascotBets.dog}!! Final answer! 🐶`), 900);
+    }
+
+    function resolveMascotBets() {
+      const ans = appState.puzzle.ans;
+      ['cat', 'dog'].forEach((who, i) => {
+        const won = mascotBets[who] === ans;
+        const line = who === 'cat'
+          ? (won ? 'Purrfect. As expected 😼' : 'Hiss! That was a trap!')
+          : (won ? 'WOOF! I WAS RIGHT! 🦴' : 'Ruff... my brain is dizzy 💫');
+        setTimeout(() => mascotSay(who, line, won ? 'jump' : 'dizzy'), 400 + i * 700);
+      });
+    }
+
+    // --- 5. AUDIO ENGINE ---
+    class LiveSoundFX {
+      constructor() { this.enabled = false; this.ctx = null; }
+      ensureContext() {
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) { /* audio unsupported */ }
+      }
+      setEnabled(on) { this.enabled = on; if (on) this.ensureContext(); return this.enabled; }
+      toggle() { return this.setEnabled(!this.enabled); }
+      ready() { return this.enabled && this.ctx && this.ctx.state === 'running'; }
+      tone(type, f0, f1, gain, dur, start = 0) {
+        const t = this.ctx.currentTime + start, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f0, t);
+        if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.9);
+        g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g); g.connect(this.ctx.destination); osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      playTick(urgent = false) {
+        if (!this.ready()) return;
+        this.tone(urgent ? 'triangle' : 'sine', urgent ? 940 : 590, urgent ? 470 : 260, urgent ? 0.11 : 0.045, 0.055);
+      }
+      playVotePop() {
+        if (!this.ready()) return;
+        this.tone('sine', 660, 1040, 0.045, 0.05);
+      }
+      playStinger(type) {
+        if (!this.ready()) return;
+        if (type === 'trap') { this.tone('sawtooth', 320, 140, 0.08, 0.36); return; }
+        [523.25, 659.25, 783.99].forEach((f, i) => this.tone('triangle', f, null, 0.08, 0.2, i * 0.08));
+      }
+      playRevealSuccess() {
+        if (!this.ready()) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone('triangle', f, null, 0.08, 0.42, i * 0.06));
+      }
+    }
+    const sfx = new LiveSoundFX();
+
+    // --- 6. VOICE TTS ---
+    class EnglishVoiceHost {
+      constructor() {
+        this.supported = 'speechSynthesis' in window;
+        this.voiceEnabled = false; this.voices = []; this.selectedVoice = null;
+        if (this.supported) {
+          this.loadVoices();
+          window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+        }
+      }
+      scoreVoice(v) {
+        let s = 0; const n = v.name.toLowerCase(), l = v.lang.toLowerCase();
+        if (!l.startsWith('en')) return -100;
+        if (n.includes('natural')) s += 120;
+        if (n.includes('online')) s += 45;
+        if (n.includes('google')) s += 30;
+        if (l === 'en-us') s += 15;
+        return s;
+      }
+      loadVoices() {
+        const sel = $('voiceSelect');
+        const all = window.speechSynthesis.getVoices();
+        if (!all.length) { sel.innerHTML = '<option value="">🎙️ No voices yet</option>'; return; }
+        const en = all.filter((v) => v.lang.toLowerCase().startsWith('en')).sort((a, b) => this.scoreVoice(b) - this.scoreVoice(a));
+        this.voices = en.length ? en : all;
+        const prevURI = this.selectedVoice && this.selectedVoice.voiceURI;
+        sel.innerHTML = '';
+        this.voices.forEach((v) => {
+          const o = document.createElement('option');
+          o.value = v.voiceURI;
+          o.textContent = `${v.name.includes('Natural') ? '✨ ' : ''}${v.name}`;
+          sel.appendChild(o);
+        });
+        this.selectedVoice = this.voices.find((v) => v.voiceURI === prevURI) || this.voices[0];
+        sel.value = this.selectedVoice.voiceURI;
+      }
+      setVoiceByURI(uri) { this.selectedVoice = this.voices.find((v) => v.voiceURI === uri) || this.selectedVoice; }
+      setVoiceEnabled(s) {
+        this.voiceEnabled = Boolean(s) && this.supported;
+        if (!this.voiceEnabled && this.supported) { window.speechSynthesis.cancel(); virtualHost.setTalking(false); }
+        return this.voiceEnabled;
+      }
+      speak(text, { interrupt = false } = {}) {
+        if (!this.supported || !this.voiceEnabled || !text) return;
+        if (interrupt) window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        if (this.selectedVoice) { u.voice = this.selectedVoice; u.lang = this.selectedVoice.lang; }
+        u.rate = 1.05;
+        u.onstart = () => { virtualHost.setTalking(true); $('hostVoiceLabel').textContent = 'SPEAKING'; };
+        u.onend = u.onerror = () => {
+          if (window.speechSynthesis.speaking) return;
+          virtualHost.setTalking(false);
+          $('hostVoiceLabel').textContent = this.voiceEnabled ? 'READY' : 'AUDIO MUTED';
+        };
+        window.speechSynthesis.speak(u);
+      }
+    }
+    const voiceHost = new EnglishVoiceHost();
+
+    function selectHostVoice(uri) {
+      voiceHost.setVoiceByURI(uri);
+      voiceHost.speak('Voice check! MC Nova here.', { interrupt: true });
+    }
+
+    // --- 7. PUZZLES ---
+    const WORDS = ['PUZZLE', 'GENIUS', 'STREAM', 'WINNER', 'HACKER', 'BRAIN', 'LOGIC', 'PLANET', 'ROCKET', 'GALAXY', 'JUNGLE', 'CASTLE', 'DRAGON', 'MAGNET'];
+
+    function shuffleWord(word) {
+      let out = word;
+      for (let tries = 0; tries < 20 && out === word; tries++) {
+        const a = word.split('');
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        out = a.join('');
+      }
+      return out;
+    }
+
+    function uniqueDecoys(ans, candidates) {
+      const set = [...new Set(candidates.map(String))].filter((d) => d !== ans && d !== '');
+      return set.length ? set : [String(Number(ans) + 1 || ans + 'S')];
+    }
+
+    let lastPrompt = '';
+    function pickPuzzle() {
+      let cat = appState.category;
+      if (cat === 'mix') cat = Math.random() < 0.5 ? 'math' : 'scramble';
+
+      if (cat === 'scramble') {
+        let word;
+        do { word = rand(WORDS); } while (word === lastPrompt && WORDS.length > 1);
+        lastPrompt = word;
+        const scrambled = shuffleWord(word);
+        return {
+          cat: 'WORD SCRAMBLE', inst: 'UNSCRAMBLE THE WORD', prompt: `"${scrambled}"`, ans: word,
+          hint: `Starts with "${word[0]}" and ends with "${word[word.length - 1]}"`,
+          spoken: 'Unscramble this word!',
+          decoys: [scrambled, shuffleWord(word)].filter((d) => d !== word),
+          breakdown: [`${scrambled.split('').join(' ')}  ➔  ${word.split('').join(' ')}`]
+        };
+      }
+
+      // Math traps: order of operations
+      const type = randInt(0, 2);
+      let prompt, ans, wrong, spoken, hint, breakdown;
+      if (type === 0) {
+        const a = randInt(5, 14), b = randInt(2, 6), c = randInt(2, 6);
+        prompt = `${a} + ${b} × ${c}`; ans = a + b * c; wrong = (a + b) * c;
+        spoken = `${a} plus ${b} times ${c}`; hint = 'Multiply before you add!';
+        breakdown = [`${b} × ${c} = ${b * c}`, `${a} + ${b * c} = ${ans}`];
+      } else if (type === 1) {
+        const c = randInt(2, 4), b = c * randInt(2, 6), a = randInt(6, 20), d = randInt(2, 3);
+        prompt = `${a} + ${b} ÷ ${c} × ${d}`; ans = a + (b / c) * d; wrong = ((a + b) / c) * d;
+        spoken = `${a} plus ${b} divided by ${c} times ${d}`; hint = 'Divide & multiply left to right, then add.';
+        breakdown = [`${b} ÷ ${c} = ${b / c}`, `${b / c} × ${d} = ${(b / c) * d}`, `${a} + ${(b / c) * d} = ${ans}`];
+      } else {
+        const a = randInt(20, 40), b = randInt(2, 5), c = randInt(2, 5);
+        prompt = `${a} − ${b} × ${c}`; ans = a - b * c; wrong = (a - b) * c;
+        spoken = `${a} minus ${b} times ${c}`; hint = 'Multiply first, then subtract!';
+        breakdown = [`${b} × ${c} = ${b * c}`, `${a} − ${b * c} = ${ans}`];
+      }
+      if (!Number.isInteger(wrong)) wrong = Math.round(wrong);
+      return {
+        cat: 'MATH TRAP', inst: 'SOLVE CAREFULLY', prompt, ans: String(ans), hint, spoken, breakdown,
+        decoys: uniqueDecoys(String(ans), [wrong, ans + randInt(1, 3), ans - randInt(1, 3)])
+      };
+    }
+
+    // --- 8. GAME FLOW ---
+    const ANSWER_PILL_BASE = 'border font-mono-code text-xl sm:text-2xl font-extrabold tracking-wide rounded-xl';
+
+    function beginRound(advance = true) {
+      if (advance) appState.round++;
+      appState.phase = 'THINKING'; appState.remaining = appState.thinkSeconds;
+      appState.puzzle = pickPuzzle();
+      voteMap.clear(); votedUsers.clear(); renderVotes();
+
+      $('questionText').textContent = appState.puzzle.prompt;
+      $('promptInstruction').textContent = appState.puzzle.inst;
+      $('promptInstruction').className = 'text-[9px] sm:text-[10px] font-extrabold tracking-[0.2em] uppercase text-slate-400 mb-1';
+      $('categoryTag').textContent = appState.puzzle.cat;
+      $('challengeTag').textContent = `#${String(appState.round).padStart(2, '0')}`;
+      $('streakTag').textContent = `STREAK: ${streakCount}🔥`;
+      $('answerPill').textContent = '???';
+      $('answerPill').className = `${ANSWER_PILL_BASE} px-3.5 py-0.5 bg-indigo-500/20 border-indigo-400/40 text-amber-300`;
+      $('hintBanner').classList.add('hidden');
+      $('breakdownBox').classList.add('hidden');
+      $('ctaPrompt').textContent = 'DROP ANSWER 👇';
+      $('timerSubLabel').textContent = 'SEC';
+
+      virtualHost.setPose('point');
+      mascotBets.cat = mascotBets.dog = null;
+      $('catPickTag').textContent = 'Bet: ?';
+      $('dogPickTag').textContent = 'Bet: ?';
+      setTimeout(() => { if (appState.phase === 'THINKING') placeMascotBets(); }, 3000);
+
+      updateStudioTicker(`🎙️ Round ${appState.round}: ${appState.puzzle.inst}! Type your answer in chat • !hype • !clap 🏆`);
+      voiceHost.speak(`Round ${appState.round}! ${appState.puzzle.spoken}. Go!`, { interrupt: true });
+      updateTimer();
+    }
+
+    function revealHint() {
+      if (appState.phase !== 'THINKING' || !appState.puzzle) return;
+      const h = $('hintBanner');
+      h.textContent = `💡 Hint: ${appState.puzzle.hint}`;
+      h.classList.remove('hidden');
+      virtualHost.setPose('think');
+      sfx.playVotePop();
+      voiceHost.speak(`Hint: ${appState.puzzle.hint}`);
+    }
+
+    function revealSolution() {
+      if (!appState.puzzle) return;
+      appState.phase = 'REVEAL'; appState.remaining = appState.revealSeconds;
+      const ans = appState.puzzle.ans;
+
+      $('answerPill').textContent = ans;
+      $('answerPill').className = `${ANSWER_PILL_BASE} px-4 py-1 bg-emerald-500/30 border-emerald-400 text-emerald-300 animate-slide-up shadow-[0_0_20px_rgba(16,185,129,0.5)]`;
+      $('timerSubLabel').textContent = 'NEXT';
+      $('ctaPrompt').textContent = 'NEXT ROUND SOON ⏳';
+
+      const bd = $('breakdownBox');
+      bd.innerHTML = appState.puzzle.breakdown.map((l) => `<div class="font-mono-code">${escapeHtml(l)}</div>`).join('');
+      bd.classList.remove('hidden');
+
+      const sorted = Array.from(voteMap.entries()).sort((a, b) => b[1] - a[1]);
+      const total = sorted.reduce((s, [, c]) => s + c, 0);
+      const correctCount = voteMap.get(ans) || 0;
+      const chatWon = sorted.length > 0 && sorted[0][0] === ans;
+      const pct = total ? Math.round((correctCount / total) * 100) : 0;
+
+      if (chatWon) {
+        streakCount++;
+        $('promptInstruction').textContent = `✅ CHAT GOT IT • ${pct}% CORRECT`;
+        $('promptInstruction').className = 'text-[9px] sm:text-[10px] font-extrabold tracking-[0.2em] uppercase text-emerald-300 mb-1';
+        sfx.playRevealSuccess(); backdrop.burstConfetti(); virtualHost.boostHype(15);
+        virtualHost.setPose('celebrate');
+        showBanner(streakCount >= 3 ? `🔥 ${streakCount} IN A ROW!` : '🔥 NICE JOB CHAT!');
+        voiceHost.speak(`Yes! The answer is ${ans}. ${pct} percent of you got it. Great job chat!`, { interrupt: true });
+      } else {
+        const hadStreak = streakCount;
+        streakCount = 0;
+        $('promptInstruction').textContent = total ? `❌ TRAPPED! ONLY ${pct}% CORRECT` : '⌛ TIME\'S UP!';
+        $('promptInstruction').className = 'text-[9px] sm:text-[10px] font-extrabold tracking-[0.2em] uppercase text-rose-300 mb-1';
+        sfx.playStinger('trap');
+        virtualHost.setPose('point');
+        if (hadStreak) showBanner(`💔 STREAK OF ${hadStreak} LOST`);
+        voiceHost.speak(`Time's up! The real answer was ${ans}.`, { interrupt: true });
+      }
+
+      if (mascotBets.cat !== null) resolveMascotBets();
+      $('streakTag').textContent = `STREAK: ${streakCount}🔥`;
+      renderVotes(); updateTimer();
+    }
+
+    function normalizeVote(raw) {
+      return String(raw).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
+    }
+
+    function registerVote(val, user) {
+      if (appState.phase !== 'THINKING' || !appState.puzzle) return false;
+      const v = normalizeVote(val); if (!v) return false;
+      if (user && user !== 'Host') {
+        if (votedUsers.has(user)) return false;
+        votedUsers.add(user);
+      }
+      voteMap.set(v, (voteMap.get(v) || 0) + 1);
+      sfx.playVotePop(); renderVotes();
+      if (user) updateStudioTicker(`💬 @${user} locked in ${v}!`);
+      return true;
+    }
+
+    function renderVotes() {
+      const c = $('tallyContainer');
+      if (voteMap.size === 0) {
+        c.innerHTML = '<span class="text-xs text-slate-500 italic">Waiting for chat guesses...</span>';
+        return;
+      }
+      c.innerHTML = '';
+      const isRev = appState.phase === 'REVEAL', ans = appState.puzzle ? appState.puzzle.ans : '';
+      Array.from(voteMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6).forEach(([val, count], i) => {
+        const p = document.createElement('div');
+        const correct = isRev && val === ans, lead = !isRev && i === 0 && count > 1;
+        p.className = `inline-flex gap-0.5 px-2 py-1 rounded-xl font-mono-code text-xs font-bold border ${correct ? 'bg-emerald-500/30 border-emerald-400 text-emerald-200' : lead ? 'bg-amber-500/20 border-amber-400 text-amber-200' : isRev ? 'bg-white/5 text-slate-400 border-white/10 line-through' : 'bg-white/10 text-white border-white/10'}`;
+        p.innerHTML = count > 1 ? `<span class="opacity-50">x${count}·</span><span>${escapeHtml(val)}</span>` : escapeHtml(val);
+        c.appendChild(p);
+      });
+    }
+
+    function updateTimer() {
+      $('timerNumber').textContent = Math.max(0, appState.remaining);
+      const total = appState.phase === 'THINKING' ? appState.thinkSeconds : appState.revealSeconds;
+      const ring = $('timerRing');
+      ring.style.strokeDashoffset = 169.65 * (1 - Math.max(0, appState.remaining / total));
+      ring.style.stroke = appState.phase === 'REVEAL' ? '#10b981' : appState.remaining <= 5 ? '#f43f5e' : '#f59e0b';
+    }
+
+    // --- 9. HOST CONTROLS ---
+    function submitManualVote(e) {
+      e.preventDefault();
+      const input = $('manualVoteInput');
+      registerVote(input.value, 'Host');
+      input.value = '';
+    }
+    function togglePause() {
+      appState.paused = !appState.paused;
+      $('pauseBtn').textContent = appState.paused ? '▶️ Play' : '⏸️ Pause';
+      $('timerSubLabel').textContent = appState.paused ? 'PAUSED' : (appState.phase === 'THINKING' ? 'SEC' : 'NEXT');
+    }
+    function skipPhase() { appState.phase === 'THINKING' ? revealSolution() : beginRound(true); }
+    function renderAudioButtons() {
+      $('sfxToggleBtn').textContent = sfx.enabled ? '🔊 SFX' : '🔇 SFX';
+      $('voiceToggleBtn').textContent = voiceHost.voiceEnabled ? '🗣️ Voice' : '🤐 Voice';
+      $('hostVoiceLabel').textContent = voiceHost.voiceEnabled ? 'READY' : 'AUDIO MUTED';
+    }
+    function toggleSfxOnly() { sfx.toggle(); renderAudioButtons(); }
+    function toggleVoiceOnly() { voiceHost.setVoiceEnabled(!voiceHost.voiceEnabled); renderAudioButtons(); }
+    function toggleSimulation() {
+      appState.simEnabled = !appState.simEnabled;
+      $('simToggleBtn').textContent = appState.simEnabled ? '🤖 Demo' : '👤 Manual';
+    }
+    function setCategory(c) { appState.category = c; beginRound(true); }
+    function setDockVisibility(v) {
+      $('controlDock').classList.toggle('hidden', !v);
+      $('reopenDockBtn').classList.toggle('hidden', v);
+      $('safeBoundary').style.opacity = v ? '1' : '0';
+    }
+    function toggleBridgeDrawer() { $('bridgeDrawer').classList.toggle('hidden'); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const k = e.key.toLowerCase();
+      if (k === 'h') setDockVisibility($('controlDock').classList.contains('hidden'));
+      else if (k === ' ') { e.preventDefault(); togglePause(); }
+      else if (k === 'n') skipPhase();
+      else if (k === 'i') revealHint();
+    });
+
+    // --- 10. TIKFINITY WEBSOCKET BRIDGE ---
+    let ws = null, wsShouldReconnect = false, wsRetry = null;
+    function setWsStatus(text, color) { const s = $('wsStatus'); s.textContent = `WS: ${text}`; s.style.color = color; }
+
+    function handleChatEvent(user, comment) {
+      const msg = String(comment || '').trim().toUpperCase();
+      if (!msg) return;
+      if (msg.startsWith('!HYPE')) { virtualHost.boostHype(20); updateStudioTicker(`🔥 @${user} boosted the HYPE!`); }
+      else if (msg.startsWith('!CLAP')) { sfx.playRevealSuccess(); showBanner(`👏 @${user} CLAPPED!`); }
+      else if (msg.startsWith('!BOO')) { sfx.playStinger('trap'); showBanner(`👻 @${user} BOOED!`); }
+      else registerVote(msg, user);
+    }
+
+    function connectTikFinityWS() {
+      if (ws && ws.readyState <= 1) { // already open/connecting -> disconnect
+        wsShouldReconnect = false; clearTimeout(wsRetry); ws.close(); return;
+      }
+      wsShouldReconnect = true;
+      setWsStatus('connecting…', '#fbbf24');
+      try { ws = new WebSocket($('wsUrlInput').value.trim()); }
+      catch (err) { setWsStatus('bad URL', '#f43f5e'); return; }
+      ws.onopen = () => {
+        setWsStatus('connected', '#34d399'); $('wsConnectBtn').textContent = 'Disconnect';
+        showBanner('✅ TIKFINITY CONNECTED');
+      };
+      ws.onclose = () => {
+        $('wsConnectBtn').textContent = 'Connect';
+        if (wsShouldReconnect) { setWsStatus('retrying…', '#fbbf24'); wsRetry = setTimeout(connectTikFinityWS, 3000); }
+        else setWsStatus('off', '#64748b');
+      };
+      ws.onerror = () => setWsStatus('error', '#f43f5e');
+      ws.onmessage = (e) => {
+        let d; try { d = JSON.parse(e.data); } catch (err) { return; }
+        const ev = String(d?.event || '').toLowerCase();
+        const data = d?.data || d || {};
+        const user = data.nickname || data.uniqueId || 'User';
+        if (ev === 'gift') {
+          virtualHost.boostHype(10 + Math.min(40, (data.diamondCount || 1) * (data.repeatCount || 1)));
+          showBanner(`🎁 @${user} sent ${data.giftName || 'a gift'}!`);
+        } else if (ev === 'like') {
+          virtualHost.boostHype(2);
+        } else if (ev === 'follow') {
+          showBanner(`💜 @${user} followed!`);
+        } else if (!ev || ev === 'chat') {
+          handleChatEvent(user, data.comment);
+        }
+      };
+    }
+
+    // --- 11. DEMO CHAT SIMULATION ---
+    const BOT_NAMES = ['pixel_pam', 'mathwizard', 'leo.gg', 'nina_x', 'brainybob', 'zoe2k', 'kai_live', 'theo', 'ivy.codes', 'max99', 'luna', 'sam_the_man'];
+    function simulateChat() {
+      if (!appState.simEnabled || appState.paused || appState.phase !== 'THINKING' || !appState.puzzle) return;
+      const user = `${rand(BOT_NAMES)}${randInt(1, 99)}`;
+      const r = Math.random();
+      if (r < 0.06) { handleChatEvent(user, '!hype'); return; }
+      // early on, chat falls for traps more; later they converge on the answer
+      const progress = 1 - appState.remaining / appState.thinkSeconds;
+      const correctChance = 0.35 + progress * 0.4;
+      const guess = Math.random() < correctChance ? appState.puzzle.ans : rand(appState.puzzle.decoys);
+      handleChatEvent(user, guess);
+    }
+
+    // --- 12. MAIN LOOP & STARTUP ---
+    function tick() {
+      if (!appState.started || appState.paused) return;
+      appState.remaining--;
+      if (appState.remaining <= 0) {
+        appState.phase === 'THINKING' ? revealSolution() : beginRound(true);
+      } else {
+        updateTimer();
+        if (appState.phase === 'THINKING' && appState.remaining <= 5) sfx.playTick(true);
+      }
+    }
+
+    // Browsers block audio until a user gesture; unlock SFX + voice on first interaction.
+    function unlockAudio() {
+      if (sfx.enabled) sfx.ensureContext();
+      document.removeEventListener('pointerdown', unlockAudio);
+      document.removeEventListener('keydown', unlockAudio);
+    }
+
+    window.addEventListener('load', () => {
+      appState.started = true;
+      sfx.setEnabled(true);            // context starts suspended until first click/key
+      voiceHost.setVoiceEnabled(true);
+      renderAudioButtons();
+      beginRound(false);
+      document.addEventListener('pointerdown', unlockAudio);
+      document.addEventListener('keydown', unlockAudio);
+      setInterval(tick, 1000);
+      setInterval(() => { if (Math.random() < 0.7) simulateChat(); }, 1100);
+    });
+  </script>
+</body>
+</html>
